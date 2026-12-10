@@ -181,18 +181,24 @@ namespace owlgame
             return true;
         }
 
-        /// <summary>Move the falling block down by <paramref name="steps"/> lines.</summary>
+        /// <summary>
+        /// Move the falling block down by <paramref name="steps"/> lines, stopping
+        /// at the first blocked row. Checking only the destination row let a block
+        /// tunnel through a one cell thick floor that had a gap underneath.
+        /// </summary>
         public bool MoveDown(int steps)
         {
             if (steps < 1)
                 steps = 1;
 
-            int newRow = current.Row + steps;
-            if (!CanPlace(current.Column, newRow, current.Matrix))
-                return false;
+            bool moved = false;
+            while (steps-- > 0 && CanPlace(current.Column, current.Row + 1, current.Matrix))
+            {
+                current.Row++;
+                moved = true;
+            }
 
-            current.Row = newRow;
-            return true;
+            return moved;
         }
 
         /// <summary>Move the falling block one column left or right.</summary>
@@ -345,7 +351,10 @@ namespace owlgame
         public bool IsGameOver()
         {
             const int topCheckLine = 2;
-            for (int j = WallThickness + 1; j < Columns - WallThickness; ++j)
+            // Playable columns are WallThickness .. Columns-1-WallThickness, so the
+            // loop has to start at WallThickness: starting one column further in
+            // let a stack in the leftmost column reach the top unnoticed.
+            for (int j = WallThickness; j < Columns - WallThickness; ++j)
                 if (cells[topCheckLine][j] == Settled)
                     return true;
             return false;

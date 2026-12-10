@@ -396,6 +396,33 @@ namespace TetrisTests
         }
 
         [Test]
+        public void HelpDuringTheClearAnimationCompletesTheTurn()
+        {
+            // The help button only settled a pending clear while the clock was
+            // running, but the fade disables the clock - so pressing help mid
+            // animation let the lines clear and the game resume behind the dialog.
+            using (MainForm form = OpenForm())
+            {
+                GameController controller = EnterClearAnimation(form);
+                Timer flash = (Timer)Field(form, "flashTimer");
+                Timer clock = (Timer)Field(form, "gametimer");
+                Assert.IsTrue(flash.Enabled, "precondition: the animation is running");
+                Assert.IsFalse(clock.Enabled, "precondition: the clock waits for the fade");
+
+                Block preview = controller.Board.Next;
+                bool resume = (bool)PrivateMethod("PauseForDialog").Invoke(form, null);
+                Settle();
+
+                Assert.IsFalse(flash.Enabled, "the pending clear is settled before pausing");
+                Assert.AreEqual(0, controller.FindFullLines().Count, "the full line is gone");
+                Assert.IsSame(preview, controller.Board.Current,
+                    "the turn is completed: the preview block became current");
+                Assert.IsTrue(resume, "a running game has to be handed back to the dialog");
+                Assert.IsFalse(clock.Enabled, "the clock stays paused while the dialog is open");
+            }
+        }
+
+        [Test]
         public void GameOverDuringTheClearAnimationStopsTheClock()
         {
             using (MainForm form = OpenForm())

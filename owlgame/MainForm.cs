@@ -105,8 +105,10 @@ namespace owlgame
                 return;
 
             controller.ClearLines(lines);
-            gamewiew.Invalidate();
-            UpdateStatus();
+            // EndTurn promotes the preview block, refreshes the readout, repaints
+            // and re-enables the clock (or ends the game), so removing the lines
+            // without it would leave a merged block that never advanced.
+            EndTurn();
         }
 
         /// <summary>
@@ -417,15 +419,13 @@ namespace owlgame
 
         private void buttonset_Click(object sender, EventArgs e)
         {
-            if (gametimer.Enabled)
+            if (PauseForDialog())
             {
-                // Settle a running clear animation first: leaving it pending while
-                // the dialog runs would remove the lines in the background and
-                // re-enable the clock behind a modal window.
-                CompletePendingClear();
-                gametimer.Enabled = false;
-                if ((new gamehelp()).ShowDialog() == DialogResult.OK)
-                    gametimer.Enabled = true;
+                // Resume whichever way the dialog was closed. Looking for
+                // DialogResult.OK left the game stopped for good when the user
+                // dismissed it with the window's close button.
+                (new gamehelp()).ShowDialog();
+                gametimer.Enabled = true;
                 gamewiew.Focus();
             }
             else
@@ -433,6 +433,24 @@ namespace owlgame
                 (new gamehelp()).ShowDialog();
                 gaizi.Focus();
             }
+        }
+
+        /// <summary>
+        /// Finish any pending clear and stop the clock, so a modal dialog is shown
+        /// over a still board. Returns true when the clock has to be resumed after
+        /// the dialog: the clear animation keeps the clock disabled while it runs,
+        /// so testing gametimer.Enabled on its own would let the animation finish
+        /// and restart the game behind the dialog.
+        /// </summary>
+        private bool PauseForDialog()
+        {
+            CompletePendingClear();
+
+            if (!gametimer.Enabled)
+                return false;
+
+            gametimer.Enabled = false;
+            return true;
         }
 
         private void MainForm_Load(object sender, EventArgs e)

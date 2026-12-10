@@ -226,6 +226,42 @@ namespace TetrisTests
         }
 
         [Test]
+        public void MoveDownStopsAtABlockedRowEvenWhenTheRowBelowIsFree()
+        {
+            // Down(2) used to test only the destination row, so a one cell thick
+            // floor with a gap underneath was tunnelled through.
+            GameBoard board = new GameBoard(Lines);
+            Block block = board.Current;
+            int startRow = block.Row;
+
+            // Block exactly the first row the block would enter, leave the row
+            // after it empty: the old code jumped straight over the obstacle.
+            FillLine(board, startRow + MinFilledRow(block) + 1);
+
+            Assert.IsFalse(board.MoveDown(2), "the block must not tunnel through the line");
+            Assert.AreEqual(startRow, board.Current.Row,
+                "row unchanged: the very next row is blocked");
+        }
+
+        [Test]
+        public void MoveDownWithOvershootingStepsStopsOnTheFloor()
+        {
+            GameBoard board = new GameBoard(Lines);
+            int guard = 0;
+            while (board.MoveDown(1))
+            {
+                if (++guard > 100)
+                    Assert.Fail("the block never landed");
+            }
+
+            int landed = board.Current.Row;
+            board.Current.Row = landed - 1;
+
+            Assert.IsTrue(board.MoveDown(5), "the block still moves one row down");
+            Assert.AreEqual(landed, board.Current.Row, "it stops on the floor, not past it");
+        }
+
+        [Test]
         public void MoveLeftAndRight()
         {
             GameBoard board = new GameBoard(Lines);
@@ -680,6 +716,18 @@ namespace TetrisTests
                 board.Cells[2][j] = GameBoard.Settled;
 
             Assert.IsTrue(board.IsGameOver(), "a filled top line ends the game");
+        }
+
+        [Test]
+        public void IsGameOverDetectsAStackInTheLeftmostColumn()
+        {
+            // The scan used to start at WallThickness + 1, one column inside the
+            // playable area, so a tower in the first playable column never ended
+            // the game - and the matching test started at the same column.
+            GameBoard board = new GameBoard(Lines);
+            board.Cells[2][GameBoard.WallThickness] = GameBoard.Settled;
+
+            Assert.IsTrue(board.IsGameOver(), "the leftmost playable column counts too");
         }
     }
 }
