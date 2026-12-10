@@ -59,8 +59,8 @@ Results: 56 passed, 1 failed, 0 skipped, 57 total (1889 ms)
 ## 实测基线
 
 ```
-单元测试（--skip-ui）：72 passed, 0 failed, 14 skipped, 86 total
-单元测试（完整）    ：86 passed, 0 failed, 0 skipped, 86 total
+单元测试（--skip-ui）：75 passed, 0 failed, 15 skipped, 90 total
+单元测试（完整）    ：90 passed, 0 failed, 0 skipped, 90 total
 ```
 
 `PixelSmoke`（220×388 棋盘，`cellWidth=11` / `cellHeight=11`，**35 行**）：
@@ -106,13 +106,13 @@ for (int k = sorted.Count - 1; k >= 0; --k)   // 错
 
 | 入口 | 命令 | 覆盖范围 |
 | --- | --- | --- |
-| **CI**（`.github/workflows/ci.yml`） | `bash tests/run.sh --skip-ui` | 72 个逻辑用例 + 2 个像素探针 |
-| **本地完整** | `bash tests/run.sh` | 86 个用例（含 14 个 UI 用例）+ 2 个像素探针 |
+| **CI**（`.github/workflows/ci.yml`） | `bash tests/run.sh --skip-ui` | 75 个逻辑用例 + 2 个像素探针 |
+| **本地完整** | `bash tests/run.sh` | 90 个用例（含 15 个 UI 用例）+ 2 个像素探针 |
 | **截图**（不在任何自动化里） | `bash tests/capture.sh` | 只出图，无断言 |
 
-CI 用 `--skip-ui` 的原因写在 `ci.yml` 的注释里：GitHub 的 `windows-latest` runner 是 **session 0**，没有交互式桌面，涉及 `Form.Show()` 与消息循环的断言不可靠。`--list` 不受影响，两种模式下都列出全部 86 条，别用它判断覆盖范围。
+CI 用 `--skip-ui` 的原因写在 `ci.yml` 的注释里：GitHub 的 `windows-latest` runner 是 **session 0**，没有交互式桌面，涉及 `Form.Show()` 与消息循环的断言不可靠。`--list` 不受影响，两种模式下都列出全部 90 条，别用它判断覆盖范围。
 
-### CI 绿了，但下面这 14 条一次都没跑
+### CI 绿了，但下面这 15 条一次都没跑
 
 整类跳过靠的是 `UiTests.cs:27` 的 `[Category("UI")]`（类级标注，不是逐条标注），`TestRunner.NeedsUi` 在类和方法两级查这个特性：
 
@@ -129,6 +129,7 @@ CI 用 `--skip-ui` 的原因写在 `ci.yml` 的注释里：GitHub 的 `windows-l
 | `PreviewPaneIsPaintedBeforeTheGameStarts` | 预览面板在开局前就已绘制 |
 | `RestartDuringTheClearAnimationDropsIt` | 消行动画期间重玩会丢弃动画 |
 | `StopDuringTheClearAnimationKeepsTheClockStopped` | 动画期间按停止，时钟不会自己重启 |
+| `HelpDuringTheClearAnimationCompletesTheTurn` | 动画期间点「说明」先把消行结算完再暂停，且不会在对话框背后恢复游戏 |
 | `GameOverDuringTheClearAnimationStopsTheClock` | 动画期间终局，时钟停下 |
 | `HelpWindowMatchesTheModernStyle` | 说明窗口沿用新版配色 |
 | `BoardKeepsItsWallsWhilePlaying` | 运行中墙体像素守恒（防擦除闪烁） |

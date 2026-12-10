@@ -9,8 +9,8 @@
 # 用法：bash tests/build-release.sh
 set -u
 
-PROJ="D:/Working/writing/0_LabNotes/游戏开发/01.实验项目/C#/Tetris"
-BUILD="/c/t_rel"
+PROJ="$(cd "$(dirname "$0")/.." && pwd)"
+BUILD="${BUILD_DIR:-/c/t_rel}"
 CSC="/c/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 ICON="Core IP theme Icon 01.ico"
 

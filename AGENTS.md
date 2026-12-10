@@ -238,7 +238,7 @@ Block (数据 + 形状表)
    └─ Matrix[5,5] / Column / Row / BlockColor
 ```
 
-**为什么这样拆**：`GameBoard` 不依赖 WinForms，规则可以直接 new 出来断言（`Round1Regression` 现在就是这么测消行与边界），不必再靠反射掏 `controller` 的私有字段。
+**为什么这样拆**：`GameBoard` 不依赖 WinForms，规则可以直接 new 出来断言（`tests/probes/Round2Regression.cs` 现在就是这么测消行与边界），不必再靠反射掏 `controller` 的私有字段。
 
 ### 界面文案与语言（第 12 轮）
 
@@ -293,7 +293,7 @@ Block (数据 + 形状表)
 
 > 📁 **测试已工程化**，一键运行：`bash tests/run.sh`（`--skip-ui` / `--filter` / `--list`）
 > - `tests/framework/` —— 自制测试框架（`[Test]` / `[TestCase]` / `[Category]` / `Assert` / 反射运行器），零依赖、C# 5 兼容
-> - `tests/TetrisTests/` —— 86 个用例：`BlockTests` / `GameBoardTests` / `ScoreTests` / `StringsTests` / `UiTests`
+> - `tests/TetrisTests/` —— 90 个用例：`BlockTests` / `GameBoardTests` / `ScoreTests` / `StringsTests` / `UiTests`
 > - `tests/probes/` —— 像素探针，输出基线数字（不是 PASS/FAIL）：`Round2Regression`（残影逐像素比对、GDI 句柄）、`PixelSmoke`（墙体守恒）
 > - README 截图：`bash tests/capture.sh`（中文 → `img/`）、`bash tests/capture.sh en`（英文 → `img/en/`）
 >

@@ -235,7 +235,7 @@ Block (data)
    └─ Matrix[5,5] / Column / Row / BlockColor
 ```
 
-`GameBoard` does not depend on WinForms, so the rules can be asserted directly with `new GameBoard(35)` without a message loop — that is what makes `tests/Round1Regression.cs` able to test line clearing and boundaries directly.
+`GameBoard` does not depend on WinForms, so the rules can be asserted directly with `new GameBoard(35)` without a message loop — that is what makes `tests/probes/Round2Regression.cs` able to test line clearing and boundaries directly.
 
 Key state conventions:
 
@@ -252,11 +252,11 @@ A minimal in-house framework (zero dependencies, C# 5 compatible), **two entry p
 | Entry point | Command | Actual coverage |
 | --- | --- | --- |
 | CI | `bash tests/run.sh --skip-ui` | 72 logic cases + 2 pixel probes |
-| Full local run | `bash tests/run.sh` | 86 cases (incl. 14 UI cases) + 2 pixel probes |
+| Full local run | `bash tests/run.sh` | 90 cases (incl. 15 UI cases) + 2 pixel probes |
 
-The CI `windows-latest` runner is **session 0** and has no interactive desktop, so the 14 cases that need `Form.Show()` and a message loop are skipped wholesale (via `[Category("UI")]` on `tests/TetrisTests/UiTests.cs`). The pixel probes run on both entry points — they go through `DrawToBitmap` onto an in-memory canvas and need no desktop.
+The CI `windows-latest` runner is **session 0** and has no interactive desktop, so the 15 cases that need `Form.Show()` and a message loop are skipped wholesale (via `[Category("UI")]` on `tests/TetrisTests/UiTests.cs`). The pixel probes run on both entry points — they go through `DrawToBitmap` onto an in-memory canvas and need no desktop.
 
-**A green CI only proves "logic is correct + pixels have not regressed" — it proves nothing about behaviour that needs a human pressing buttons.** After touching the event paths (start / stop / restart / animation interruption) you must run the full suite locally. The per-case meaning of the 14 skipped tests is documented in [`tests/README.md`](tests/README.md).
+**A green CI only proves "logic is correct + pixels have not regressed" — it proves nothing about behaviour that needs a human pressing buttons.** After touching the event paths (start / stop / restart / animation interruption) you must run the full suite locally. The per-case meaning of the 15 skipped tests is documented in [`tests/README.md`](tests/README.md).
 
 ---
 

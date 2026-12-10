@@ -799,6 +799,52 @@ GitHub 主页复盘时发现的落差：这个仓有 71 个用例 + CI 全绿 + 
 
 ---
 
+### [x] 40. 审阅反馈：三处漏测缺陷 + 仓库整理（第 15 轮）
+
+外部审阅者只读代码与提交历史（不编译、不运行），报出三处现有用例没覆盖的缺陷，加上若干仓库卫生问题。本轮逐条复核，**三条全部属实**，已修并各补用例。
+
+|缺陷|根因|修法|
+|---|---|---|
+|按 ↓ 会穿过已落下的方块|`GameBoard.MoveDown(int steps)` 只检查目标行 `current.Row + steps`，不检查中间行；`MainForm` 的 `Keys.Down` 传的是 `Down(2)`。现有用例全部只用 `MoveDown(1)` 或 `while (MoveDown(1))`，`steps > 1` 一次都没测|
+改成逐格下落：`while (steps-- > 0 && CanPlace(current.Column, current.Row + 1, current.Matrix)) { current.Row++; moved = true; }`，返回「是否移动过」|
+|消行动画期间点「说明」，暂停失效|`MainForm.buttonset_Click` 的 `CompletePendingClear()` 写在 `if (gametimer.Enabled)` 里，而 `gametimer_Tick` 发现满行时**先停时钟再启动 `flashTimer`** —— 动画期间走 else 分支，消行在模态框背后继续。`flashTimer_Tick` 会自己收尾并 `EndTurn()`，游戏随即恢复|
+把结算从条件里提出来，抽成 `PauseForDialog()`：先 `CompletePendingClear()`，再看时钟是否还在跑决定是否需要恢复。同时给 `CompletePendingClear()` 补上漏掉的 `EndTurn()`（原实现只 `ClearLines` + `Invalidate` + `UpdateStatus`，不推进 preview → current，单移动结算会留下一个永不前进的块）|
+|最左一列堆到顶不判负|`GameBoard.IsGameOver()` 的扫描从 `WallThickness + 1`（board 第 3 列）起，而可用列是 `WallThickness`（第 2 列，`IsWall` 判 `column < 2 \|\| column > 17`）。对应用例 `IsGameOverDetectsAFilledTopLine` 也用同一个起点，所以发现不了|
+扫描起点改回 `WallThickness`|
+
+**顺带修的一处（审阅未提）**：`gamehelp` 窗体没有 `CancelButton`，用户点右上角 X 关闭时 `DialogResult` 是 `Cancel`，原来那句 `if (ShowDialog() == DialogResult.OK) gametimer.Enabled = true;` 会让游戏**永久停住**。改成关闭即恢复。
+
+**新增用例（4 条，86 → 90）**
+
+|用例|断言|
+|---|---|
+|`GameBoardTests.MoveDownStopsAtABlockedRowEvenWhenTheRowBelowIsFree`|正下方一格填满、再下一格空着时，`MoveDown(2)` 返回 false 且行号不变|
+|`GameBoardTests.MoveDownWithOvershootingStepsStopsOnTheFloor`|距地一格时 `MoveDown(5)` 只前进 1 格，停在落地位置而不是越过去|
+|`GameBoardTests.IsGameOverDetectsAStackInTheLeftmostColumn`|只在 board 第 2 列（`WallThickness`）顶层放一格即判负|
+|`UiTests.HelpDuringTheClearAnimationCompletesTheTurn`|动画进行中调 `PauseForDialog()`：`flashTimer` 停、满行已消、preview 已提升为 current、时钟保持停止|
+
+**反向验证（证明用例真的抓得住）**：把三处修复在一份临时副本里回退后重跑，`86 passed, 4 failed`，失败的正好是这 4 条新用例；恢复修复后 `90 passed, 0 failed`。像素探针 `PixelSmoke` / `Round2Regression` 基线 `wall=20812` / `colored=64548` 未变。
+
+**仓库整理**
+
+|项|处理|
+|---|---|
+|`tests/build-release.sh` 硬编码 `D:/...` 绝对路径，别人跑不了|改成 `PROJ="$(cd "$(dirname "$0")/.." && pwd)"`，构建目录支持 `BUILD_DIR` 覆盖（与 `run.sh` 一致），已实跑验证三份 exe 正常产出|
+|文档用例数字不一致（README 86、`tests/README.md` 72/86、`ci.yml` 注释 62/76）|统一为 **90 完整 / 75 逻辑**，UI 用例 14 → **15**，涉及 `README.md`、`README.en.md`、`tests/README.md`、`ci.yml`、`AGENTS.md`|
+|README / AGENTS 仍引用已删除的 `tests/Round1Regression.cs`|改为现存的 `tests/probes/Round2Regression.cs`|
+|`owlgame.suo` 在版本库里（`.gitignore` 早已写了 `*.suo`，但忽略规则管不到已跟踪文件）|`git rm --cached` 出库并删除本地文件|
+|三份 exe + pdb 在版本库里|**待用户拍板**：`.gitignore` 里有一条注释明确写着「刻意入库，clone 下来双击即可运行」，`AGENTS.md` 也据此要求「改源码必须回写 exe」。本轮按既有约定重新编译并回写了 `bin/Debug/`，是否改放 Releases 见 D9|
+
+**对上一篇评价的订正（审阅者提出，已核对）**
+
+- 提交历史是 4 个基线提交 + 40 个实验提交（合计 44），所以「`rounds.json` 合计 44 次对不上」的结论不成立。
+- 「帮助路径已处理」「零已知缺陷」两句需撤回 —— 消行动画期间点「说明」确实会漏暂停。
+- 消行索引 bug 的归属轮次：仓库注释与提交信息写第 2 轮，按提交内容看第 5 轮更可信，后续统一为第 5 轮。
+
+- **预估**：0（不需要新设计）；实际约 60 分钟
+
+---
+
 ## [!] 需要用户拍板的决策点
 
 | # | 决策 | 选项 | 影响 |
@@ -811,6 +857,7 @@ GitHub 主页复盘时发现的落差：这个仓有 71 个用例 + CI 全绿 + 
 | D6 | 测试框架选型（第 17 项） | **已采用 D（自制框架）**：约 500 行，支持 `[Test]`/`[TestCase]`/`[Category]`/`--filter` | 零依赖、完全适配 C# 5 与 .NET 4.0；xUnit 要求 4.5.2+ 直接排除 |
 | D7 | UI 现代化到什么程度（第 24 项） | **已采用 B-lite**：侧栏卡片化 + 字体/按钮/配色全部更新，但 `gamewiew` 固定 220×388 不动 | 保住了 `lineCount=35` 与格子几何；像素基线改用「从产品常量推导」，不再硬编码 |
 | D8 | 是否保留 2006 年的年代特征 | **已采用 B**：隶书/楷体/宋体全部换成微软雅黑，灰色描边方块换成带间隙的圆润色块；署名作为唯一的年代标记保留 | 2006 原貌改由 git 历史保留（`4f2e384` 之前的提交）；帮助窗体 `gamehelp` 的楷体**未动**。**第 9 轮修订**：署名字样「owlnan制作」已改为「owlman 制作」—— 那是当年把 `owlman` 拼错的笔误，不是年代特征 |
+|D9|三份 exe + pdb 是否继续入库（第 15 轮审阅提出）|A：保持现状（老项目惯例，clone 下来双击即玩）；B：移出版本库，改放 GitHub / Gitee Releases|A 让仓库长期带着 3×212 KB 二进制，每次改源码都要重编译回写，且 ``clone 即玩`` 版本与源码易脱节；B 更干净，代价是必须去 Releases 下载才有点击即玩|
 
 ---
 
@@ -831,6 +878,7 @@ GitHub 主页复盘时发现的落差：这个仓有 71 个用例 + CI 全绿 + 
 第 12 轮（界面国际化）     37（Strings.cs 双语表 + 英文截图）✅          用例 76 → 86，CI 62 → 72
 第 13 轮（双语言构建）     38（LANG_ZH / LANG_EN 编译期常量 + 三份 exe）✅  用例仍 86，三份 exe 的窗口标题实测
 第 14 轮（全面测试）       39（五层体检 + 修 2 个缺陷）✅                    截图改可复现，覆盖层改两行
+第 15 轮（审阅反馈）       40（三处漏测缺陷 + 仓库整理）✅                  用例 86 → 90，CI 72 → 75
 ```
 
 ---

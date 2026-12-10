@@ -235,7 +235,7 @@ Block (数据)
    └─ Matrix[5,5] / Column / Row / BlockColor
 ```
 
-`GameBoard` 不依赖 WinForms，规则可以直接 `new GameBoard(35)` 断言，不需要消息循环 —— 这是 `tests/Round1Regression.cs` 能直接测消行与边界的前提。
+`GameBoard` 不依赖 WinForms，规则可以直接 `new GameBoard(35)` 断言，不需要消息循环 —— 这是 `tests/probes/Round2Regression.cs` 能直接测消行与边界的前提。
 
 关键状态约定：
 
@@ -252,11 +252,11 @@ Block (数据)
 | 入口 | 命令 | 实际覆盖 |
 | --- | --- | --- |
 | CI | `bash tests/run.sh --skip-ui` | 72 个逻辑用例 + 2 个像素探针 |
-| 本地完整 | `bash tests/run.sh` | 86 个用例（含 14 个 UI 用例）+ 2 个像素探针 |
+| 本地完整 | `bash tests/run.sh` | 90 个用例（含 15 个 UI 用例）+ 2 个像素探针 |
 
-CI 的 `windows-latest` runner 是 **session 0**，没有交互式桌面，所以涉及 `Form.Show()` 与消息循环的 14 条用例被整类跳过（靠 `tests/TetrisTests/UiTests.cs` 上的 `[Category("UI")]`）。像素探针两条入口都跑 —— 它们走 `DrawToBitmap` + 内存画布，不依赖桌面。
+CI 的 `windows-latest` runner 是 **session 0**，没有交互式桌面，所以涉及 `Form.Show()` 与消息循环的 15 条用例被整类跳过（靠 `tests/TetrisTests/UiTests.cs` 上的 `[Category("UI")]`）。像素探针两条入口都跑 —— 它们走 `DrawToBitmap` + 内存画布，不依赖桌面。
 
-**CI 绿只证明「逻辑正确 + 像素不退化」，证明不了任何需要真人点按钮的行为**。改动事件线（开始 / 停止 / 重玩 / 动画中断）之后必须在本地跑一次完整套。被跳过的 14 条用例逐条对应的界面行为，见 [`tests/README.md`](tests/README.md)。
+**CI 绿只证明「逻辑正确 + 像素不退化」，证明不了任何需要真人点按钮的行为**。改动事件线（开始 / 停止 / 重玩 / 动画中断）之后必须在本地跑一次完整套。被跳过的 15 条用例逐条对应的界面行为，见 [`tests/README.md`](tests/README.md)。
 
 ---
 
