@@ -833,7 +833,7 @@ GitHub 主页复盘时发现的落差：这个仓有 71 个用例 + CI 全绿 + 
 |文档用例数字不一致（README 86、`tests/README.md` 72/86、`ci.yml` 注释 62/76）|统一为 **90 完整 / 75 逻辑**，UI 用例 14 → **15**，涉及 `README.md`、`README.en.md`、`tests/README.md`、`ci.yml`、`AGENTS.md`|
 |README / AGENTS 仍引用已删除的 `tests/Round1Regression.cs`|改为现存的 `tests/probes/Round2Regression.cs`|
 |`owlgame.suo` 在版本库里（`.gitignore` 早已写了 `*.suo`，但忽略规则管不到已跟踪文件）|`git rm --cached` 出库并删除本地文件|
-|三份 exe + pdb 在版本库里|**待用户拍板**：`.gitignore` 里有一条注释明确写着「刻意入库，clone 下来双击即可运行」，`AGENTS.md` 也据此要求「改源码必须回写 exe」。本轮按既有约定重新编译并回写了 `bin/Debug/`，是否改放 Releases 见 D9|
+|三份 exe + pdb 在版本库里|**已决定保持入库**（见 D9）：本轮按既有约定重新编译并回写了 `bin/Debug/`。审阅者建议移植到 Releases（可省掉每次改源码的重编译回写），用户 2026-12 决定维持现状|
 |远端仓库简介过时|Gitee 的 `description` 还是 2006 年原话（「…画面有些闪烁缺陷、」句子未完，且闪烁已于 2026-11 修复）；GitHub 的 `description` 为空|已通过 Gitee API v5 `PATCH /repos/{owner}/{repo}`（需带 `name` 参数）与 `gh repo edit` 更新为中/英两份反映现状的简介|
 
 **对上一篇评价的订正（审阅者提出，已核对）**
@@ -858,7 +858,7 @@ GitHub 主页复盘时发现的落差：这个仓有 71 个用例 + CI 全绿 + 
 | D6 | 测试框架选型（第 17 项） | **已采用 D（自制框架）**：约 500 行，支持 `[Test]`/`[TestCase]`/`[Category]`/`--filter` | 零依赖、完全适配 C# 5 与 .NET 4.0；xUnit 要求 4.5.2+ 直接排除 |
 | D7 | UI 现代化到什么程度（第 24 项） | **已采用 B-lite**：侧栏卡片化 + 字体/按钮/配色全部更新，但 `gamewiew` 固定 220×388 不动 | 保住了 `lineCount=35` 与格子几何；像素基线改用「从产品常量推导」，不再硬编码 |
 | D8 | 是否保留 2006 年的年代特征 | **已采用 B**：隶书/楷体/宋体全部换成微软雅黑，灰色描边方块换成带间隙的圆润色块；署名作为唯一的年代标记保留 | 2006 原貌改由 git 历史保留（`4f2e384` 之前的提交）；帮助窗体 `gamehelp` 的楷体**未动**。**第 9 轮修订**：署名字样「owlnan制作」已改为「owlman 制作」—— 那是当年把 `owlman` 拼错的笔误，不是年代特征 |
-| D9 |三份 exe + pdb 是否继续入库（第 15 轮审阅提出）|A：保持现状（老项目惯例，clone 下来双击即玩）；B：移出版本库，改放 GitHub / Gitee Releases|A 让仓库长期带着 3×212 KB 二进制，每次改源码都要重编译回写，且 ``clone 即玩`` 版本与源码易脱节；B 更干净，代价是必须去 Releases 下载才有点击即玩|
+| D9 | 三份 exe + pdb 是否继续入库（第 15 轮审阅提出）| **已采用 A（2026-12 用户决定）**：保持入库 | 选 A：老项目惯例，clone 下来双击即玩；代价是每次改源码必须重新编译回写 `owlgame/bin/Debug/`，该约束已写在 `README.md`「仓库内的可执行文件」一节与 `AGENTS.md` 的构建流程里。审阅建议的 B（移入 Releases）未采用 |
 
 ---
 
